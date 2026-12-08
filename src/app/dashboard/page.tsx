@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { Choices } from "@/components/choices";
 import { PageTitle, Stat, TrendChart } from "@/components/ui";
 import { analytics } from "@/lib/analytics";
 import { requireUser } from "@/lib/auth";
-import { TYPES } from "@/lib/content";
 import { db } from "@/lib/db";
 import { formatBytes } from "@/lib/files";
 import { planFor } from "@/lib/plans";
@@ -49,9 +49,7 @@ export default async function Overview() {
       </div>
       <div className="card mt-4">
         <h2 className="mb-3 font-semibold">Quick create</h2>
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(TYPES).map(([type, label]) => <Link key={type} href={`/dashboard/create?type=${type}`} className="btn-ghost">{label}</Link>)}
-        </div>
+        <Choices />
       </div>
     </>
   );

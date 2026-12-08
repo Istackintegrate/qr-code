@@ -17,3 +17,9 @@
 
 - Neon connected; production redeploy applied migration `20261208000000_init`. An unknown QR link now does a real database lookup and returns 404.
 - Open: signed-in flows are still untested; `npm install` reports 5 high severity advisories to review with `npm audit`.
+
+### Menu and uploads
+
+- Hamburger menu on phones; Create page shows image, document, video, website and other choices, with upload on the same page.
+- MP4 and WebM uploads (50 MB) with an in-page player.
+- Uploads still need S3/R2 storage connected. The page says so until then.

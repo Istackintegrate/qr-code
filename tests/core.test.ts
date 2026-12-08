@@ -38,6 +38,9 @@ test("vcard and csv escape hostile input", () => {
 });
 
 test("file signatures", () => {
+  assert.ok(matchesSignature("video/mp4", Buffer.from("\0\0\0\x18ftypmp42")));
+  assert.ok(matchesSignature("video/webm", Buffer.from([0x1a, 0x45, 0xdf, 0xa3])));
+  assert.ok(!matchesSignature("video/mp4", Buffer.from("<html></html>")));
   assert.ok(matchesSignature("application/pdf", Buffer.from("%PDF-1.7")));
   assert.ok(!matchesSignature("image/png", Buffer.from("<html>")));
   assert.ok(!matchesSignature("text/html", Buffer.from("PK\x03\x04")));

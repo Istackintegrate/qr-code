@@ -16,5 +16,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   if (!version || !storageReady()) return new NextResponse("Not available", { status: 404 });
   const attachment = code.allowDownload && new URL(request.url).searchParams.has("download");
   const filename = `${code.asset!.name.replace(/\.[a-z0-9]+$/i, "")}.${version.key.split(".").pop()}`;
-  return NextResponse.redirect(await downloadUrl(version.key, filename, attachment), 302);
+  return NextResponse.redirect(await downloadUrl(version.key, filename, attachment, version.mime.startsWith("video/") ? 3600 : 300), 302);
 }

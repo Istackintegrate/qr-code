@@ -1,0 +1,69 @@
+"use client";
+
+import { BarChart3, FolderOpen, Home, KeyRound, Layers, Megaphone, Menu, PlusCircle, QrCode, Settings, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+const nav = [
+  ["/dashboard", "Overview", Home],
+  ["/dashboard/create", "Create QR Code", PlusCircle],
+  ["/dashboard/codes", "My QR Codes", QrCode],
+  ["/dashboard/assets", "Uploads and Files", FolderOpen],
+  ["/dashboard/collections", "Collections", Layers],
+  ["/dashboard/campaigns", "Campaigns", Megaphone],
+  ["/dashboard/analytics", "Analytics", BarChart3],
+  ["/dashboard/api-keys", "API Keys", KeyRound],
+  ["/dashboard/settings", "Settings", Settings],
+] as const;
+
+export function Sidebar({ brand, footer }: { brand: React.ReactNode; footer: React.ReactNode }) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
+
+  return (
+    <aside className="sticky top-0 z-20 bg-ink text-slate-300 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+      <div className="flex items-center justify-between px-5 py-4">
+        {brand}
+        <button
+          type="button"
+          className="cursor-pointer rounded-lg p-2 text-white hover:bg-navy lg:hidden"
+          aria-expanded={open}
+          aria-controls="dashboard-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}
+        </button>
+      </div>
+      <div id="dashboard-menu" className={`${open ? "block" : "hidden"} max-h-[calc(100dvh-4.5rem)] overflow-y-auto lg:flex lg:flex-1 lg:flex-col`}>
+        <nav aria-label="Dashboard" className="flex flex-col gap-1 px-3 pb-3 text-sm">
+          {nav.map(([href, label, Icon]) => {
+            const current = href === "/dashboard" ? path === href : path.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setOpen(false)}
+                aria-current={current ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-navy hover:text-white ${current ? "bg-navy text-white" : ""}`}
+              >
+                <Icon size={18} aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="border-t border-white/10 px-5 py-3 text-sm lg:mt-auto">{footer}</div>
+      </div>
+    </aside>
+  );
+}

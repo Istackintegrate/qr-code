@@ -20,12 +20,12 @@ const Bucket = () => process.env.S3_BUCKET!;
 export const uploadUrl = (Key: string, ContentType: string, ContentLength: number) =>
   getSignedUrl(client(), new PutObjectCommand({ Bucket: Bucket(), Key, ContentType, ContentLength }), { expiresIn: 300 });
 
-export function downloadUrl(Key: string, filename: string, attachment: boolean) {
+export function downloadUrl(Key: string, filename: string, attachment: boolean, expiresIn = 300) {
   const safe = filename.replace(/[^\w. -]+/g, "_") || "file";
   return getSignedUrl(
     client(),
     new GetObjectCommand({ Bucket: Bucket(), Key, ResponseContentDisposition: `${attachment ? "attachment" : "inline"}; filename="${safe}"` }),
-    { expiresIn: 300 },
+    { expiresIn },
   );
 }
 

@@ -58,6 +58,7 @@ export default async function Scan({ params, searchParams }: { params: Promise<{
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/s/${code.slug}/file`} alt={code.asset!.name} className="w-full rounded-xl" />
             )}
+            {version.mime.startsWith("video/") && <video src={`/s/${code.slug}/file`} controls playsInline preload="metadata" className="w-full rounded-xl bg-black" />}
             <a className="btn-ghost w-full" href={`/s/${code.slug}/file`}>Open file</a>
             {code.allowDownload && <a className="btn w-full" href={`/s/${code.slug}/file?download=1`}>Download</a>}
           </div>

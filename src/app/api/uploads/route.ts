@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { randomToken } from "@/lib/crypto";
 import { db } from "@/lib/db";
-import { FILE_TYPES, MAX_FILE_BYTES } from "@/lib/files";
+import { FILE_TYPES, maxBytes } from "@/lib/files";
 import { sameOrigin } from "@/lib/origin";
 import { planFor } from "@/lib/plans";
 import { rateLimit } from "@/lib/ratelimit";
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const size = Number(body?.size);
   const name = String(body?.name ?? "").trim().slice(0, 160);
   if (!name || !(mime in FILE_TYPES)) return fail("That file type is not supported.");
-  if (!Number.isInteger(size) || size <= 0 || size > MAX_FILE_BYTES) return fail("Files can be up to 20 MB.");
+  if (!Number.isInteger(size) || size <= 0 || size > maxBytes(mime)) return fail("That file is too large.");
   // Pending uploads count towards the quota, so parallel requests cannot overshoot it.
   const used = await db.assetVersion.aggregate({ where: { asset: { userId: user.id } }, _sum: { size: true } });
   if ((used._sum.size ?? 0) + size > planFor(user.plan).storageBytes) return fail("This would exceed your storage limit.");
@@ -33,5 +33,5 @@ export async function POST(request: Request) {
   const last = await db.assetVersion.aggregate({ where: { assetId: asset.id }, _max: { number: true } });
   const key = `${user.id}/${randomToken(24)}.${FILE_TYPES[mime]}`;
   const version = await db.assetVersion.create({ data: { assetId: asset.id, number: (last._max.number ?? 0) + 1, key, mime, size } });
-  return NextResponse.json({ versionId: version.id, url: await uploadUrl(key, mime, size) });
+  return NextResponse.json({ assetId: asset.id, versionId: version.id, url: await uploadUrl(key, mime, size) });
 }
