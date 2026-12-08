@@ -12,3 +12,8 @@
 - Checked live: landing and register pages load, `/dashboard` redirects to sign-in, the API answers 503 without a database, an unknown QR link returns 404.
 - No database, storage or email is connected yet, so accounts and everything behind them do not work yet.
 - Vercel's GitHub app has no access to this repository, so this deployment's install step clones the public repo. Pushes do **not** auto-deploy. After granting access, connect the repo under Project Settings → Git and reset the Install and Build Command overrides to default.
+
+### Database connected
+
+- Neon connected; production redeploy applied migration `20261208000000_init`. An unknown QR link now does a real database lookup and returns 404.
+- Open: signed-in flows are still untested; `npm install` reports 5 high severity advisories to review with `npm audit`.
