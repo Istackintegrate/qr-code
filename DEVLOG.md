@@ -23,3 +23,8 @@
 - Hamburger menu on phones; Create page shows image, document, video, website and other choices, with upload on the same page.
 - MP4 and WebM uploads (50 MB) with an in-page player.
 - Uploads still need S3/R2 storage connected. The page says so until then.
+
+### File storage
+
+- Uploads use Neon Object Storage (S3-compatible), through the keys the Neon integration already set. R2 remains an option through S3_* variables.
+- Added a build-time bucket setup and upload self-test, and `/api/health`.

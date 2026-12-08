@@ -7,6 +7,7 @@ import { matchesSignature } from "../src/lib/files.ts";
 import { sameOrigin } from "../src/lib/origin.ts";
 import { makePdf } from "../src/lib/pdf.ts";
 import { cleanStyle, renderSvg, scanWarning, DEFAULT_STYLE } from "../src/lib/qr-svg.ts";
+import { storageConfig } from "../src/lib/storage-config.mjs";
 import { classifyAgent } from "../src/lib/useragent.ts";
 
 test("passwords verify only against the right value", async () => {
@@ -35,6 +36,14 @@ test("content is validated per type", () => {
 test("vcard and csv escape hostile input", () => {
   assert.ok(vcard({ name: "A;B\nEND:VCARD" }).includes("FN:A\\;B\\nEND:VCARD"));
   assert.equal(toCsv([["=1+1", 'say "hi"']]), `"'=1+1","say ""hi"""`);
+});
+
+test("storage settings prefer S3_* and fall back to Neon's AWS_* names", () => {
+  const neon = { AWS_ENDPOINT_URL_S3: "https://n.example", AWS_ACCESS_KEY_ID: "a", AWS_SECRET_ACCESS_KEY: "b", AWS_REGION: "us-east-1" };
+  assert.equal(storageConfig(neon)?.bucket, "qrvault-files");
+  assert.equal(storageConfig({}), null);
+  // A custom endpoint never borrows the other provider's keys.
+  assert.equal(storageConfig({ ...neon, S3_ENDPOINT: "https://r2.example", S3_BUCKET: "x" }), null);
 });
 
 test("file signatures", () => {

@@ -1,21 +1,20 @@
-import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, HeadBucketCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { clientOptions, storageConfig } from "./storage-config.mjs";
 
-export const storageReady = () =>
-  Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY);
+export const storageReady = () => storageConfig() !== null;
 
 function client() {
-  if (!storageReady()) throw new Error("File storage is not configured yet.");
-  return new S3Client({
-    region: process.env.S3_REGION || "auto",
-    endpoint: process.env.S3_ENDPOINT,
-    forcePathStyle: true,
-    // R2 rejects the SDK's default checksum on presigned uploads.
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID!, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY! },
-  });
+  const config = storageConfig();
+  if (!config) throw new Error("File storage is not configured yet.");
+  return new S3Client(clientOptions(config));
 }
-const Bucket = () => process.env.S3_BUCKET!;
+const Bucket = () => storageConfig()!.bucket;
+
+export async function storageReachable() {
+  if (!storageReady()) return false;
+  return client().send(new HeadBucketCommand({ Bucket: Bucket() })).then(() => true, () => false);
+}
 
 export const uploadUrl = (Key: string, ContentType: string, ContentLength: number) =>
   getSignedUrl(client(), new PutObjectCommand({ Bucket: Bucket(), Key, ContentType, ContentLength }), { expiresIn: 300 });

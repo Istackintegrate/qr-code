@@ -20,7 +20,7 @@ npm test && npm run typecheck
 
 1. **Database:** in the project, open Storage, create a Neon database and connect it. This sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
 2. **`APP_URL`:** set it to the final public domain **before printing any code**, because it is encoded into every QR image.
-3. **Uploads:** create a private R2 bucket and set `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION=auto`. Add this CORS rule to the bucket:
+3. **Uploads:** with the Neon integration, nothing to do: production builds create a private `qrvault-files` bucket in Neon Object Storage and set its CORS rule (check the `[storage]` lines in the build log, and `/api/health`). To use Cloudflare R2 instead, create a private bucket and set `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION=auto`. Add this CORS rule to the bucket:
    ```json
    [{ "AllowedOrigins": ["https://your-domain"], "AllowedMethods": ["PUT"], "AllowedHeaders": ["content-type"] }]
    ```
