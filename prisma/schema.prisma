@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model User {
+  id              String       @id @default(cuid())
+  email           String       @unique
+  name            String
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  plan            String       @default("free")
+  createdAt       DateTime     @default(now())
+  sessions        Session[]
+  tokens          AuthToken[]
+  assets          Asset[]
+  codes           QrCode[]
+  collections     Collection[]
+  campaigns       Campaign[]
+  apiKeys         ApiKey[]
+  auditLogs       AuditLog[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuthToken {
+  id        String   @id
+  userId    String
+  type      String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Asset {
+  id          String         @id @default(cuid())
+  userId      String
+  name        String
+  description String         @default("")
+  folder      String         @default("")
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions    AssetVersion[]
+  codes       QrCode[]
+
+  @@index([userId, deletedAt])
+}
+
+model AssetVersion {
+  id        String   @id @default(cuid())
+  assetId   String
+  number    Int
+  key       String   @unique
+  mime      String
+  size      Int
+  ready     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, number])
+}
+
+model QrCode {
+  id            String               @id @default(cuid())
+  slug          String               @unique
+  userId        String
+  name          String
+  type          String
+  content       Json
+  assetId       String?
+  style         Json                 @default("{}")
+  active        Boolean              @default(true)
+  expiresAt     DateTime?
+  passwordHash  String?
+  allowDownload Boolean              @default(true)
+  campaignId    String?
+  salt          String
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset         Asset?               @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  campaign      Campaign?            @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  history       DestinationHistory[]
+  items         CollectionItem[]
+  scans         ScanEvent[]
+
+  @@index([userId, createdAt])
+  @@index([campaignId])
+  @@index([assetId])
+}
+
+model DestinationHistory {
+  id        String   @id @default(cuid())
+  qrId      String
+  type      String
+  content   Json
+  createdAt DateTime @default(now())
+  qr        QrCode   @relation(fields: [qrId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, createdAt])
+}
+
+model Collection {
+  id          String           @id @default(cuid())
+  userId      String
+  name        String
+  description String           @default("")
+  shareSlug   String?          @unique
+  createdAt   DateTime         @default(now())
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       CollectionItem[]
+
+  @@index([userId])
+}
+
+model CollectionItem {
+  collectionId String
+  qrId         String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  qr           QrCode     @relation(fields: [qrId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, qrId])
+  @@index([qrId])
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codes       QrCode[]
+
+  @@index([userId])
+}
+
+model ScanEvent {
+  id          String   @id @default(cuid())
+  qrId        String
+  createdAt   DateTime @default(now())
+  visitorHash String?
+  device      String
+  browser     String
+  referrer    String?
+  country     String?
+  qr          QrCode   @relation(fields: [qrId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, createdAt])
+}
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  prefix     String
+  hash       String    @unique
+  requests   Int       @default(0)
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RateLimit {
+  key         String   @id
+  windowStart DateTime
+  count       Int
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
