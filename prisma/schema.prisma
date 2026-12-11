@@ -24,6 +24,7 @@ model User {
   campaigns       Campaign[]
   apiKeys         ApiKey[]
   auditLogs       AuditLog[]
+  events          Event[]
 }
 
 model Session {
@@ -193,4 +194,37 @@ model AuditLog {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+model Event {
+  id            String         @id @default(cuid())
+  userId        String
+  slug          String         @unique
+  title         String
+  description   String         @default("")
+  location      String         @default("")
+  startsAt      DateTime
+  capacity      Int?
+  closed        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@index([userId, startsAt])
+}
+
+model Registration {
+  id          String    @id @default(cuid())
+  eventId     String
+  name        String
+  email       String
+  phone       String    @default("")
+  passHash    String    @unique
+  code        String
+  checkedInAt DateTime?
+  createdAt   DateTime  @default(now())
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, email])
+  @@unique([eventId, code])
 }

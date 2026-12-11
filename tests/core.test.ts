@@ -7,6 +7,7 @@ import { matchesSignature } from "../src/lib/files.ts";
 import { sameOrigin } from "../src/lib/origin.ts";
 import { makePdf } from "../src/lib/pdf.ts";
 import { cleanStyle, renderSvg, scanWarning, DEFAULT_STYLE } from "../src/lib/qr-svg.ts";
+import { eventInput, newPassCode, parseFloatingTime, parsePass, registrationInput, registrationState } from "../src/lib/events.ts";
 import { storageConfig } from "../src/lib/storage-config.mjs";
 import { classifyAgent } from "../src/lib/useragent.ts";
 
@@ -76,4 +77,37 @@ test("pdf has a valid cross-reference table", () => {
   const xref = Number(text.match(/startxref\n(\d+)/)![1]);
   assert.equal(text.slice(xref, xref + 4), "xref");
   for (const [i, m] of [...text.matchAll(/^(\d{10}) 00000 n /gm)].entries()) assert.ok(text.slice(Number(m[1])).startsWith(`${i + 1} 0 obj`));
+});
+
+test("events: floating times, capacity rules and pass parsing", () => {
+  assert.equal(parseFloatingTime("2026-12-20T18:30")?.toISOString(), "2026-12-20T18:30:00.000Z");
+  assert.equal(parseFloatingTime("2026-02-31T10:00"), null);
+  assert.equal(parseFloatingTime("tomorrow"), null);
+
+  const ev = { closed: false, capacity: 2, startsAt: new Date("2026-12-20T18:00:00Z") };
+  const before = new Date("2026-12-10T00:00:00Z");
+  assert.equal(registrationState(ev, 1, before), "open");
+  assert.equal(registrationState(ev, 2, before), "full");
+  assert.equal(registrationState({ ...ev, closed: true }, 0, before), "closed");
+  assert.equal(registrationState({ ...ev, capacity: null }, 99999, before), "open");
+  assert.equal(registrationState(ev, 0, new Date("2026-12-22T00:00:00Z")), "ended");
+
+  const token = "A".repeat(32);
+  assert.deepEqual(parsePass(`https://x.app/pass/${token}`), { token });
+  assert.deepEqual(parsePass(token), { token });
+  assert.deepEqual(parsePass("abcd-2345"), { code: "ABCD2345" });
+  assert.equal(parsePass("ABCD0123"), null); // 0 and 1 are never in a code
+  assert.equal(parsePass("https://evil.example/other"), null);
+  assert.match(newPassCode(), /^[A-HJ-NP-Z2-9]{8}$/);
+});
+
+test("events: input validation", () => {
+  const ok = eventInput.safeParse({ title: "Launch", description: "", location: "", startsAt: "2026-12-20T18:30", capacity: "" });
+  assert.equal(ok.success && ok.data.capacity, null);
+  assert.equal(eventInput.safeParse({ title: "Launch", description: "", location: "", startsAt: "2026-12-20T18:30", capacity: "0" }).success, false);
+  assert.equal(eventInput.safeParse({ title: "L", description: "", location: "", startsAt: "bad", capacity: "" }).success, false);
+  const reg = registrationInput.safeParse({ name: "Aisha", email: " Aisha@Example.COM ", phone: "+234 80 1234" });
+  assert.equal(reg.success && reg.data.email, "aisha@example.com");
+  assert.equal(registrationInput.safeParse({ name: "Aisha", email: "nope", phone: "" }).success, false);
+  assert.equal(registrationInput.safeParse({ name: "Aisha", email: "a@b.co", phone: "<script>" }).success, false);
 });

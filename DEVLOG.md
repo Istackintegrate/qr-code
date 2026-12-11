@@ -28,3 +28,12 @@
 
 - Uploads use Neon Object Storage (S3-compatible), through the keys the Neon integration already set. R2 remains an option through S3_* variables.
 - Added a build-time bucket setup and upload self-test, and `/api/health`.
+
+### Events and passes
+
+- Organisers create an event (title, time, place, optional capacity) and get a public registration link and QR code.
+- Anyone with the link registers (name, email, optional phone) and gets a pass page with its own QR code and an 8-character backup code. If email sending is configured the pass link is also emailed.
+- Door check-in: a camera scanner (browsers with BarcodeDetector, such as Chrome on Android) or typed code, plus a Check in button per person. A pass works once; a second scan reports the earlier time.
+- Safeguards: capacity enforced inside a serializable transaction, one registration per email per event, IP and per-event rate limits, only the owner can scan or see the list, pass tokens stored only as hashes.
+- Event times are shown exactly as typed (no time zone conversion).
+- Verified: migration applied on a local PostgreSQL, rules unit-tested (11 tests). Not verified locally: the database calls and pages, which only the production build and a real browser can exercise.

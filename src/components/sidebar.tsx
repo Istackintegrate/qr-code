@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, FolderOpen, Home, KeyRound, Layers, Megaphone, Menu, PlusCircle, QrCode, Settings, X } from "lucide-react";
+import { BarChart3, CalendarCheck, FolderOpen, Home, KeyRound, Layers, Megaphone, Menu, PlusCircle, QrCode, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 const nav = [
   ["/dashboard", "Overview", Home],
   ["/dashboard/create", "Create QR Code", PlusCircle],
+  ["/dashboard/events", "Events and Passes", CalendarCheck],
   ["/dashboard/codes", "My QR Codes", QrCode],
   ["/dashboard/assets", "Uploads and Files", FolderOpen],
   ["/dashboard/collections", "Collections", Layers],

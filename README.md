@@ -28,6 +28,10 @@ npm test && npm run typecheck
 5. Redeploy. Production builds run `prisma migrate deploy`. Preview builds skip it unless `MIGRATE_PREVIEW=1`.
 6. If Deployment Protection is on, scanners without a Vercel login are blocked on protected URLs. Use the production domain or a custom domain.
 
+## Events and passes
+
+Sign in, open **Events and Passes**, create an event and share its link (or print its QR code). Each person who registers gets a pass page with a QR code and a backup code. At the door open **Scan passes at the door** (camera works in browsers with BarcodeDetector, such as Chrome on Android), or type the code, or press Check in next to a name. Set `RESEND_API_KEY` and `EMAIL_FROM` to also email each pass link. Event times are shown exactly as typed.
+
 ## Layout
 
 | Path | Purpose |
