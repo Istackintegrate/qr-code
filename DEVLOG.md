@@ -57,3 +57,7 @@
 - Signing out asks for confirmation in a dialog ("Sign out of QRVault?"); Escape, clicking outside or "Stay signed in" keeps the session.
 - Signed-in people who open the sign-in, create-account or forgot-password pages are sent to the dashboard (reset and email-verify links still work while signed in).
 - Door scan photos are larger (up to 192 px) and photos in the people list open full size in a new tab.
+
+### Organiser view on a scanned pass
+
+- Opening a pass link while signed in as the event's organiser (for example after scanning with the ordinary phone camera) shows an organiser screen: large photo, name, contact, code, status and a Check in button. Everyone else sees the guest's own pass. The dashboard scanner still checks in automatically.

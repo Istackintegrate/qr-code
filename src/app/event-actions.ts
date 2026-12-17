@@ -6,7 +6,7 @@ import { clientIp, requireUser } from "@/lib/auth";
 import { randomToken } from "@/lib/crypto";
 import { audit, databaseReady, db } from "@/lib/db";
 import { emailReady, sendEmail } from "@/lib/email";
-import { registerAttendee } from "@/lib/event-service";
+import { checkIn, registerAttendee } from "@/lib/event-service";
 import { MAX_EVENTS_PER_USER, MAX_PHOTO_BYTES, detectPhoto, eventInput, formatEventTime, registrationInput } from "@/lib/events";
 import { rateLimit } from "@/lib/ratelimit";
 import { putObject, removeObject, storageReady } from "@/lib/storage";
@@ -118,4 +118,14 @@ export async function registerForEvent(form: FormData) {
     await sendEmail(parsed.data!.email, `Your pass for ${event!.title}`, `Hi ${parsed.data!.name},\n\nYou are registered for ${event!.title} on ${formatEventTime(event!.startsAt)}.\n\nYour pass (show the QR code at the door):\n${link}\n`).catch(() => false);
   }
   redirect(`/pass/${token}?new=1`);
+}
+
+/** Organiser opened a pass with any scanner and tapped Check in. Only the event owner can do this. */
+export async function checkInFromPass(form: FormData) {
+  const user = await requireUser();
+  const token = field(form, "token");
+  const eventId = field(form, "eventId");
+  if (!/^[A-Za-z0-9_-]{32}$/.test(token)) redirect("/dashboard/events");
+  const result = await checkIn(eventId, user.id, token);
+  redirect(`/pass/${token}?done=${result.status}`);
 }
