@@ -45,7 +45,7 @@ export function Sidebar({ brand, footer }: { brand: React.ReactNode; footer: Rea
           {open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}
         </button>
       </div>
-      <div id="dashboard-menu" className={`${open ? "block" : "hidden"} max-h-[calc(100dvh-4.5rem)] overflow-y-auto lg:flex lg:flex-1 lg:flex-col`}>
+      <div id="dashboard-menu" className={`${open ? "menu-in block" : "hidden"} max-h-[calc(100dvh-4.5rem)] overflow-y-auto lg:flex lg:flex-1 lg:flex-col`}>
         <nav aria-label="Dashboard" className="flex flex-col gap-1 px-3 pb-3 text-sm">
           {nav.map(([href, label, Icon]) => {
             const current = href === "/dashboard" ? path === href : path.startsWith(href);

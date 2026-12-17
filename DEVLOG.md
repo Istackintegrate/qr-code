@@ -44,3 +44,9 @@
 - Every password box has a show/hide eye button.
 - Restyled the whole app with a new design system: royal-blue to violet gradient, yellow accent, navy text, Manrope and DM Sans, pill buttons, large rounded cards, soft navy shadows. All colours live in the tokens at the top of `src/app/globals.css`.
 - Not verified locally: the pages themselves (only the production build and a browser can render them).
+
+### Motion
+
+- Landing page: staged entrance of the headline and buttons, floating QR card and badges, a scanning line over the QR code, drifting background glows, and content that rises into view while scrolling (CSS scroll-driven animation, so no scripts; browsers without it simply show the content).
+- Dashboard pages ease in block by block on every navigation (`src/app/dashboard/template.tsx`); the mobile menu slides open; buttons give press feedback; the sign-in card, public pass pages and scan results pop in.
+- All motion is switched off when the device asks for reduced motion.

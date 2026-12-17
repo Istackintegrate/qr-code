@@ -59,6 +59,52 @@
   }
 }
 
+/* Motion. Everything here is decoration: content is fully visible without it. */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.94) translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-12px) rotate(var(--r, 0deg)); }
+}
+@keyframes scan { 0% { top: 4%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 94%; opacity: 0; } }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-60px, 50px) scale(1.18); } }
+@keyframes shift { from { background-position: 0% 40%; } to { background-position: 100% 60%; } }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+@keyframes ping-soft { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 31, 0.55); } 100% { box-shadow: 0 0 0 16px rgba(255, 210, 31, 0); } }
+
+@layer utilities {
+  .anim-rise { animation: rise 0.8s var(--ease-out-soft) both; animation-delay: var(--d, 0s); }
+  .anim-pop { animation: pop 0.7s var(--ease-out-soft) both; animation-delay: var(--d, 0s); }
+  .float { animation: float var(--t, 6s) ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .drift { animation: drift 16s ease-in-out infinite alternate; }
+  .hero-shift { background-size: 170% 170%; animation: shift 18s ease-in-out infinite alternate; }
+  .scanline { animation: scan 2.8s ease-in-out infinite; }
+  .menu-in { animation: menu-in 0.22s var(--ease-out-soft) both; }
+  .cta-ping { animation: ping-soft 2.2s ease-out infinite; }
+  /* Rise into view while scrolling (Chrome, Edge, Safari 26+). Other browsers just show the content. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 5%) entry calc(38% + var(--i, 0) * 5%);
+    }
+  }
+}
+
+/* Dashboard pages: each block eases in after the one before it. */
+.page-enter > * { animation: rise 0.55s var(--ease-out-soft) both; }
+.page-enter > :nth-child(2) { animation-delay: 0.06s; }
+.page-enter > :nth-child(3) { animation-delay: 0.12s; }
+.page-enter > :nth-child(4) { animation-delay: 0.18s; }
+.page-enter > :nth-child(5) { animation-delay: 0.24s; }
+.page-enter > :nth-child(n + 6) { animation-delay: 0.3s; }
+.public-page > .card { animation: pop 0.6s var(--ease-out-soft) both; }
+
+.icon-tile { transition: transform 0.3s var(--ease-out-soft), background-color 0.3s; }
+.card:hover .icon-tile { transform: scale(1.1) rotate(-5deg); background-color: var(--color-brand); color: #fff; }
+.btn:active, .btn-ghost:active, .btn-sun:active, .btn-light:active, .btn-danger:active { transform: translateY(0) scale(0.97); }
+
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
