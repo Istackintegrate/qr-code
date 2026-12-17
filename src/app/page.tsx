@@ -61,7 +61,7 @@ export default function Home() {
               <div className="mx-auto mt-5 w-full max-w-60 overflow-hidden rounded-2xl border border-line p-2 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
               <p className="font-display mt-5 text-center text-lg font-extrabold">Scan to open QRVault</p>
             </div>
-            <div className="absolute -top-6 -left-3 flex -rotate-3 items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:-left-8">
+            <div className="absolute -top-11 -left-3 flex -rotate-3 items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:-left-8">
               <span className="flex size-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={20} /></span>
               <span className="text-sm leading-tight font-extrabold">Pass checked in<br /><span className="text-xs font-medium text-grey">Welcome!</span></span>
             </div>
