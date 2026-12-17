@@ -65,3 +65,7 @@
 ### Mobile menu as an overlay
 
 - On phones the menu now floats over the page with a dimmed backdrop instead of pushing the content down; the page behind does not scroll while it is open. Tapping outside, Escape, or choosing a link closes it.
+
+### Camera permission fix
+
+- The Permissions-Policy header said `camera=()`, which made every browser refuse the door scanner's camera ("access denied") before asking the user. It is now `camera=(self)`: only QRVault's own pages may ask for the camera; other embedded sites still cannot. Microphone and location stay off.
