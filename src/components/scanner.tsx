@@ -69,12 +69,12 @@ export function Scanner({ eventId }: { eventId: string }) {
   return (
     <div className="space-y-4">
       {result && (
-        <div key={`${result.tone}-${result.text}`} role="status" aria-live="polite" className={`anim-pop flex items-center gap-4 rounded-[22px] border-2 px-5 py-4 ${tones[result.tone]}`}>
+        <div key={`${result.tone}-${result.text}`} role="status" aria-live="polite" className={`anim-pop flex flex-col items-center gap-4 rounded-[22px] border-2 px-5 py-5 text-center sm:flex-row sm:text-left ${tones[result.tone]}`}>
           {result.photo && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={result.photo} alt="Photo of this person" width={112} height={112} className="size-28 shrink-0 rounded-2xl border-4 border-white object-cover shadow-soft" />
+            <img src={result.photo} alt="Photo of this person" width={192} height={192} className="size-44 shrink-0 rounded-2xl border-4 border-white object-cover shadow-soft sm:size-48" />
           )}
-          <p className="text-lg font-extrabold">{result.text}</p>
+          <p className="text-xl font-extrabold">{result.text}</p>
         </div>
       )}
       <section className="card space-y-3">

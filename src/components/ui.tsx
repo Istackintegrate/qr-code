@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, href = "/" }: { light?: boolean; href?: string }) {
   return (
-    <Link href="/" className={`font-display inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>
+    <Link href={href} className={`font-display inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icon.svg" alt="" width={32} height={32} />
       QRVault

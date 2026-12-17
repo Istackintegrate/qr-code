@@ -39,3 +39,8 @@ export async function clientIp() {
   const h = await headers();
   return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
 }
+
+/** Sign-in and sign-up pages are for signed-out visitors; anyone already signed in goes to the dashboard. */
+export async function redirectIfSignedIn() {
+  if (await currentUser()) redirect("/dashboard");
+}

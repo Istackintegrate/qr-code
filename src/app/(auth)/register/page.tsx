@@ -1,3 +1,4 @@
+import { redirectIfSignedIn } from "@/lib/auth";
 import { PasswordField } from "@/components/password-field";
 import Link from "next/link";
 import { register } from "@/app/actions";
@@ -6,6 +7,7 @@ import { Field, Notice } from "@/components/ui";
 export const metadata = { title: "Create account" };
 
 export default async function Register({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await redirectIfSignedIn();
   return (
     <form action={register} className="space-y-4">
       <h1 className="text-xl font-bold">Create your account</h1>

@@ -1,5 +1,6 @@
 import { logout } from "@/app/actions";
 import { Sidebar } from "@/components/sidebar";
+import { SignOut } from "@/components/sign-out";
 import { Logo } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 
@@ -10,11 +11,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen lg:flex">
       <Sidebar
-        brand={<Logo light />}
+        brand={<Logo light href="/dashboard" />}
         footer={
           <div className="flex items-center justify-between gap-3">
             <span className="truncate">{user.name}</span>
-            <form action={logout}><button className="cursor-pointer underline">Sign out</button></form>
+            <SignOut action={logout} />
           </div>
         }
       />

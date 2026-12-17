@@ -50,3 +50,10 @@
 - Landing page: staged entrance of the headline and buttons, floating QR card and badges, a scanning line over the QR code, drifting background glows, and content that rises into view while scrolling (CSS scroll-driven animation, so no scripts; browsers without it simply show the content).
 - Dashboard pages ease in block by block on every navigation (`src/app/dashboard/template.tsx`); the mobile menu slides open; buttons give press feedback; the sign-in card, public pass pages and scan results pop in.
 - All motion is switched off when the device asks for reduced motion.
+
+### Sign-out safety
+
+- The QRVault logo inside the dashboard now goes to the dashboard, not the public home page.
+- Signing out asks for confirmation in a dialog ("Sign out of QRVault?"); Escape, clicking outside or "Stay signed in" keeps the session.
+- Signed-in people who open the sign-in, create-account or forgot-password pages are sent to the dashboard (reset and email-verify links still work while signed in).
+- Door scan photos are larger (up to 192 px) and photos in the people list open full size in a new tab.

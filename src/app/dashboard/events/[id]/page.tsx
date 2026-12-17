@@ -64,10 +64,12 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
                 <div className="flex min-w-0 items-center gap-3">
                   {r.photoKey ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={`/api/events/${event.id}/photo/${r.id}`} alt={`Photo of ${r.name}`} loading="lazy" width={48} height={48} className="size-12 shrink-0 rounded-full border border-line object-cover" />
+                    <a href={`/api/events/${event.id}/photo/${r.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Open the photo of ${r.name}`} className="shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/events/${event.id}/photo/${r.id}`} alt={`Photo of ${r.name}`} loading="lazy" width={64} height={64} className="size-16 rounded-full border-2 border-line object-cover transition hover:scale-105" />
+                    </a>
                   ) : (
-                    <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-pale font-bold text-brand">{r.name.slice(0, 1).toUpperCase()}</span>
+                    <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-pale text-lg font-bold text-brand">{r.name.slice(0, 1).toUpperCase()}</span>
                   )}
                   <div className="min-w-0">
                   <p className="font-medium break-words">{r.name} {r.checkedInAt && <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">Checked in</span>}</p>
