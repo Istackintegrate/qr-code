@@ -77,3 +77,9 @@
 - Clear results: big green CHECKED IN with name and photo; amber ALREADY CHECKED IN; red NOT REGISTERED (valid-looking pass that is not on this event's list); red INVALID QR CODE (any other QR). Phone buzzes on each result.
 - Server now returns `invalid` (not a pass at all) separately from `not_found` (not registered).
 - Not tested on a real phone camera from here; the decoder library is installed during the Vercel build.
+
+## 2026-12-17 — Installable app (PWA)
+
+- Chrome refused to install because the site had no web app manifest, no PNG icons (only an SVG) and no service worker.
+- Added `src/app/manifest.ts` (name, standalone display, start at /dashboard, theme colours, shortcuts), PNG icons in `public/icons` (192, 512, maskable 512, Apple touch 180), `public/sw.js` and `RegisterSW` in the root layout.
+- The service worker is network-only: it stores no pages or account data, and only shows an offline message when the phone has no connection.
