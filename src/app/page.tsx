@@ -36,7 +36,7 @@ export default function Home() {
             <Link href="/register" className="hidden rounded-full bg-sun px-5 py-2.5 font-extrabold text-ink shadow-[0_10px_22px_-12px_rgba(20,45,101,0.6)] hover:brightness-95 sm:inline-flex">Get started</Link>
           </div>
         </nav>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pt-12 pb-40 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20 lg:pb-48">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pt-14 pb-44 lg:grid-cols-[1.1fr_0.9fr] lg:pt-20 lg:pb-48">
           <div>
             <span className="chip">Smart QR codes and digital passes</span>
             <h1 className="mt-6 text-5xl leading-[0.98] tracking-[-0.045em] sm:text-7xl">
@@ -61,11 +61,11 @@ export default function Home() {
               <div className="mx-auto mt-5 w-full max-w-60 overflow-hidden rounded-2xl border border-line p-2 [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
               <p className="font-display mt-5 text-center text-lg font-extrabold">Scan to open QRVault</p>
             </div>
-            <div className="absolute top-10 -left-4 flex -rotate-3 items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:-left-10">
+            <div className="absolute -top-6 -left-3 flex -rotate-3 items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:-left-8">
               <span className="flex size-9 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"><CheckCircle2 size={20} /></span>
               <span className="text-sm leading-tight font-extrabold">Pass checked in<br /><span className="text-xs font-medium text-grey">Welcome!</span></span>
             </div>
-            <div className="absolute -right-3 bottom-8 flex rotate-3 items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:-right-8">
+            <div className="absolute -right-2 -bottom-7 flex rotate-3 items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lift sm:-right-8">
               <span className="flex size-9 items-center justify-center rounded-full bg-pale text-brand"><Lock size={18} /></span>
               <span className="text-sm leading-tight font-extrabold">Private link<br /><span className="text-xs font-medium text-grey">Expires in 5 min</span></span>
             </div>
