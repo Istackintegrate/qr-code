@@ -27,7 +27,11 @@ export function Sidebar({ brand, footer }: { brand: React.ReactNode; footer: Rea
     if (!open) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    document.body.style.overflow = "hidden"; // the page behind the menu stays put
+    return () => {
+      window.removeEventListener("keydown", close);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   return (
@@ -45,7 +49,8 @@ export function Sidebar({ brand, footer }: { brand: React.ReactNode; footer: Rea
           {open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}
         </button>
       </div>
-      <div id="dashboard-menu" className={`${open ? "menu-in block" : "hidden"} max-h-[calc(100dvh-4.5rem)] overflow-y-auto lg:flex lg:flex-1 lg:flex-col`}>
+      {open && <button type="button" tabIndex={-1} aria-label="Close menu" onClick={() => setOpen(false)} className="fixed inset-x-0 top-[4.5rem] bottom-0 cursor-default bg-ink/50 backdrop-blur-[2px] lg:hidden" />}
+      <div id="dashboard-menu" className={`${open ? "menu-in block" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-b-3xl bg-deep shadow-lift lg:static lg:flex lg:max-h-none lg:flex-1 lg:flex-col lg:rounded-none lg:bg-transparent lg:shadow-none`}>
         <nav aria-label="Dashboard" className="flex flex-col gap-1 px-3 pb-3 text-sm">
           {nav.map(([href, label, Icon]) => {
             const current = href === "/dashboard" ? path === href : path.startsWith(href);

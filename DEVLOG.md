@@ -61,3 +61,7 @@
 ### Organiser view on a scanned pass
 
 - Opening a pass link while signed in as the event's organiser (for example after scanning with the ordinary phone camera) shows an organiser screen: large photo, name, contact, code, status and a Check in button. Everyone else sees the guest's own pass. The dashboard scanner still checks in automatically.
+
+### Mobile menu as an overlay
+
+- On phones the menu now floats over the page with a dimmed backdrop instead of pushing the content down; the page behind does not scroll while it is open. Tapping outside, Escape, or choosing a link closes it.
