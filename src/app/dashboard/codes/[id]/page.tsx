@@ -1,3 +1,4 @@
+import { PasswordField } from "@/components/password-field";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { changeDestination, changeSettings, deleteCode, toggleCode } from "@/app/actions";
@@ -50,7 +51,7 @@ export default async function Code({ params, searchParams }: { params: Promise<{
             {hidden}
             <Field label="Name" name="name" defaultValue={code.name} />
             <Field label="Expires after (UTC)" name="expiresAt" type="date" defaultValue={code.expiresAt?.toISOString().slice(0, 10)} />
-            <Field label={code.passwordHash ? "New access password" : "Access password (optional)"} name="password" type="password" autoComplete="new-password" />
+            <PasswordField label={code.passwordHash ? "New access password" : "Access password (optional)"} name="password" autoComplete="new-password" />
             {code.passwordHash && <label className="flex gap-2 text-sm"><input type="checkbox" name="removePassword" /> Remove password protection</label>}
             {code.type === "file" && <label className="flex gap-2 text-sm"><input type="checkbox" name="allowDownload" defaultChecked={code.allowDownload} /> Show a download button</label>}
             {code.type !== "file" && <input type="hidden" name="allowDownload" value="on" />}

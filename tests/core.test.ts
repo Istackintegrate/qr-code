@@ -7,7 +7,7 @@ import { matchesSignature } from "../src/lib/files.ts";
 import { sameOrigin } from "../src/lib/origin.ts";
 import { makePdf } from "../src/lib/pdf.ts";
 import { cleanStyle, renderSvg, scanWarning, DEFAULT_STYLE } from "../src/lib/qr-svg.ts";
-import { eventInput, newPassCode, parseFloatingTime, parsePass, registrationInput, registrationState } from "../src/lib/events.ts";
+import { detectPhoto, eventInput, newPassCode, parseFloatingTime, parsePass, registrationInput, registrationState } from "../src/lib/events.ts";
 import { storageConfig } from "../src/lib/storage-config.mjs";
 import { classifyAgent } from "../src/lib/useragent.ts";
 
@@ -110,4 +110,13 @@ test("events: input validation", () => {
   assert.equal(reg.success && reg.data.email, "aisha@example.com");
   assert.equal(registrationInput.safeParse({ name: "Aisha", email: "nope", phone: "" }).success, false);
   assert.equal(registrationInput.safeParse({ name: "Aisha", email: "a@b.co", phone: "<script>" }).success, false);
+});
+
+test("events: photos are identified by content, not by claimed type", () => {
+  assert.equal(detectPhoto(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))?.ext, "jpg");
+  assert.equal(detectPhoto(Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))?.ext, "png");
+  assert.equal(detectPhoto(Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]))?.ext, "webp");
+  assert.equal(detectPhoto(Uint8Array.from([0x47, 0x49, 0x46, 0x38, 0, 0])), null); // gif is not accepted
+  assert.equal(detectPhoto(new TextEncoder().encode("<svg onload=alert(1)>")), null);
+  assert.equal(detectPhoto(new Uint8Array(0)), null);
 });

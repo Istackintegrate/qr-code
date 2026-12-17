@@ -31,12 +31,12 @@ export function Sidebar({ brand, footer }: { brand: React.ReactNode; footer: Rea
   }, [open]);
 
   return (
-    <aside className="sticky top-0 z-20 bg-ink text-slate-300 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
+    <aside className="sticky top-0 z-20 bg-ink bg-[linear-gradient(180deg,#142d65_0%,#0d1f4a_100%)] text-slate-300 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col">
       <div className="flex items-center justify-between px-5 py-4">
         {brand}
         <button
           type="button"
-          className="cursor-pointer rounded-lg p-2 text-white hover:bg-navy lg:hidden"
+          className="cursor-pointer rounded-xl p-2 text-white hover:bg-white/10 lg:hidden"
           aria-expanded={open}
           aria-controls="dashboard-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -55,9 +55,9 @@ export function Sidebar({ brand, footer }: { brand: React.ReactNode; footer: Rea
                 href={href}
                 onClick={() => setOpen(false)}
                 aria-current={current ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-navy hover:text-white ${current ? "bg-navy text-white" : ""}`}
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 font-medium transition hover:bg-white/10 hover:text-white ${current ? "bg-white/12 font-bold text-white shadow-[inset_3px_0_0_var(--color-sun)]" : ""}`}
               >
-                <Icon size={18} aria-hidden />
+                <Icon size={18} aria-hidden className={current ? "text-sun" : ""} />
                 {label}
               </Link>
             );

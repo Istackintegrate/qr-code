@@ -37,3 +37,10 @@
 - Safeguards: capacity enforced inside a serializable transaction, one registration per email per event, IP and per-event rate limits, only the owner can scan or see the list, pass tokens stored only as hashes.
 - Event times are shown exactly as typed (no time zone conversion).
 - Verified: migration applied on a local PostgreSQL, rules unit-tested (11 tests). Not verified locally: the database calls and pages, which only the production build and a real browser can exercise.
+
+### Photos at registration, password toggle, new look
+
+- Events can ask each person for a photo (on by default). The browser shrinks it to 640 px and strips its metadata; the server checks the real file type from its first bytes, stores it in the private bucket, and shows it to the organiser on the scan result and in the people list. Only the organiser (and the pass holder, through the secret pass link) can open it, through links that last one minute. Photos are deleted with the registration, the event, or the account.
+- Every password box has a show/hide eye button.
+- Restyled the whole app with a new design system: royal-blue to violet gradient, yellow accent, navy text, Manrope and DM Sans, pill buttons, large rounded cards, soft navy shadows. All colours live in the tokens at the top of `src/app/globals.css`.
+- Not verified locally: the pages themselves (only the production build and a browser can render them).

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { registerForEvent } from "@/app/event-actions";
+import { PhotoInput } from "@/components/photo-input";
 import { Field, Logo, Notice } from "@/components/ui";
 import { databaseReady, db } from "@/lib/db";
 import { formatEventTime, registrationState } from "@/lib/events";
@@ -17,11 +18,11 @@ export default async function Register({ params, searchParams }: { params: Promi
   const state = registrationState(event, event._count.registrations);
   const left = event.capacity === null ? null : Math.max(event.capacity - event._count.registrations, 0);
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="public-page mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-8">
       <div className="card space-y-4">
         <div>
           <h1 className="text-2xl font-bold break-words">{event.title}</h1>
-          <p className="mt-1 font-medium text-brand-dark">{formatEventTime(event.startsAt)}</p>
+          <p className="mt-1 font-bold text-brand">{formatEventTime(event.startsAt)}</p>
           {event.location && <p className="muted mt-1 break-words">{event.location}</p>}
         </div>
         {event.description && <p className="whitespace-pre-wrap break-words text-sm">{event.description}</p>}
@@ -33,6 +34,7 @@ export default async function Register({ params, searchParams }: { params: Promi
             <Field label="Full name" name="name" autoComplete="name" required maxLength={100} />
             <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={200} />
             <Field label="Phone (optional)" name="phone" type="tel" autoComplete="tel" maxLength={30} />
+            <PhotoInput required={event.photoRequired} />
             <button className="btn w-full">Get my pass</button>
             {left !== null && <p className="muted text-center">{left} {left === 1 ? "place" : "places"} left</p>}
             <p className="muted text-center">Your details go only to the organiser of this event.</p>

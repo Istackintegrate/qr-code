@@ -17,12 +17,16 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
   if (!pass) notFound();
   const svg = qrSvg(`${await appUrl()}/pass/${token}`, { ...DEFAULT_STYLE, ecc: "Q" });
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="public-page mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-8">
       <div className="card space-y-4 text-center">
         {(await searchParams).new && (
           <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             You are registered. Save this page or take a screenshot: you will show the QR code at the door.
           </p>
+        )}
+        {pass.photoKey && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/pass/${token}/photo`} alt="Your photo" width={96} height={96} className="mx-auto size-24 rounded-full border-4 border-white object-cover shadow-soft" />
         )}
         <div>
           <p className="muted">Pass for</p>

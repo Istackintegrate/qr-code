@@ -62,9 +62,17 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           <ul className="divide-y divide-slate-100">
             {event.registrations.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
+                  {r.photoKey ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`/api/events/${event.id}/photo/${r.id}`} alt={`Photo of ${r.name}`} loading="lazy" width={48} height={48} className="size-12 shrink-0 rounded-full border border-line object-cover" />
+                  ) : (
+                    <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-pale font-bold text-brand">{r.name.slice(0, 1).toUpperCase()}</span>
+                  )}
+                  <div className="min-w-0">
                   <p className="font-medium break-words">{r.name} {r.checkedInAt && <span className="ml-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">Checked in</span>}</p>
                   <p className="muted break-all">{r.email}{r.phone ? ` · ${r.phone}` : ""} · <span className="font-mono">{r.code}</span></p>
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <form action={toggleCheckIn}>

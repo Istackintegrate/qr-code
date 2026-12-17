@@ -1,6 +1,7 @@
+import { PasswordField } from "@/components/password-field";
 import { notFound } from "next/navigation";
 import { unlock } from "@/app/actions";
-import { Field, Logo, Notice } from "@/components/ui";
+import { Logo, Notice } from "@/components/ui";
 import type { Content } from "@/lib/content";
 import { databaseReady } from "@/lib/db";
 import { findCode, isUnlocked, unavailableReason } from "@/lib/scan";
@@ -15,7 +16,7 @@ function Details({ type, content }: { type: string; content: Content }) {
     <div className="space-y-3">
       <h1 className="text-2xl font-bold">{content.name}</h1>
       {(content.title || content.company) && <p className="muted">{[content.title, content.company].filter(Boolean).join(" · ")}</p>}
-      {content.price && <p className="text-xl font-semibold text-brand-dark">{content.price}</p>}
+      {content.price && <p className="text-xl font-extrabold text-brand">{content.price}</p>}
       {content.about && <p className="whitespace-pre-wrap break-words">{content.about}</p>}
       {content.sku && <p className="muted">SKU {content.sku}</p>}
       {content.address && <p>{content.address}</p>}
@@ -38,7 +39,7 @@ export default async function Scan({ params, searchParams }: { params: Promise<{
   const content = code.content as Content;
   const version = code.asset?.versions[0];
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-6">
+    <main className="public-page mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-8">
       <div className="card">
         {reason ? (
           <p className="py-6 text-center">{reason}</p>
@@ -47,7 +48,7 @@ export default async function Scan({ params, searchParams }: { params: Promise<{
             <h1 className="text-xl font-bold">Password required</h1>
             <Notice {...await searchParams} />
             <input type="hidden" name="slug" value={code.slug} />
-            <Field label="Password" name="password" type="password" required />
+            <PasswordField label="Password" name="password" required />
             <button className="btn w-full">Unlock</button>
           </form>
         ) : code.type === "file" && version ? (

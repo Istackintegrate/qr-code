@@ -35,4 +35,7 @@ export async function inspectObject(Key: string) {
   return { size: head.ContentLength ?? 0, head: await part.Body!.transformToByteArray() };
 }
 
+export const putObject = (Key: string, Body: Uint8Array, ContentType: string) =>
+  client().send(new PutObjectCommand({ Bucket: Bucket(), Key, Body, ContentType }));
+
 export const removeObject = (Key: string) => client().send(new DeleteObjectCommand({ Bucket: Bucket(), Key }));

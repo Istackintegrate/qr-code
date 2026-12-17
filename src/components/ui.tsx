@@ -2,9 +2,9 @@ import Link from "next/link";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className={`inline-flex items-center gap-2 text-lg font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>
+    <Link href="/" className={`font-display inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight ${light ? "text-white" : "text-ink"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" width={28} height={28} />
+      <img src="/icon.svg" alt="" width={32} height={32} />
       QRVault
     </Link>
   );
@@ -24,7 +24,7 @@ export function PageTitle({ title, hint, children }: { title: string; hint?: str
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-3xl">{title}</h1>
         {hint && <p className="muted mt-1">{hint}</p>}
       </div>
       {children}
@@ -34,7 +34,7 @@ export function PageTitle({ title, hint, children }: { title: string; hint?: str
 
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="card border-dashed py-12 text-center">
+    <div className="card border-2 border-dashed border-line bg-white/60 py-12 text-center shadow-none">
       <p className="font-semibold">{title}</p>
       <div className="muted mt-2">{children}</div>
     </div>
@@ -54,7 +54,7 @@ export function Stat({ label, value }: { label: string; value: string | number }
   return (
     <div className="card">
       <p className="muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold tabular-nums">{value}</p>
+      <p className="font-display mt-1 text-3xl font-extrabold text-brand tabular-nums">{value}</p>
     </div>
   );
 }

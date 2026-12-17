@@ -27,6 +27,7 @@ export default async function Events({ searchParams }: { searchParams: Promise<{
         <label className="block"><span className="label">Capacity (empty = no limit)</span><input name="capacity" type="number" inputMode="numeric" min={1} max={10000} className="input" /></label>
         <label className="block sm:col-span-2"><span className="label">Location</span><input name="location" className="input" maxLength={200} placeholder="Venue and address" /></label>
         <label className="block sm:col-span-2"><span className="label">Description</span><textarea name="description" className="input min-h-24" maxLength={2000} /></label>
+        <label className="flex items-center gap-2.5 text-sm font-medium sm:col-span-2"><input name="photoRequired" type="checkbox" defaultChecked className="size-5 accent-brand" /> Ask each person for a photo when they register</label>
         <div className="sm:col-span-2"><button className="btn">Create event and get link</button></div>
       </form>
       {events.length === 0 ? (

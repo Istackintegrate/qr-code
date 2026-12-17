@@ -1,3 +1,4 @@
+import { PasswordField } from "@/components/password-field";
 import Link from "next/link";
 import { register } from "@/app/actions";
 import { Field, Notice } from "@/components/ui";
@@ -11,7 +12,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
       <Notice {...await searchParams} />
       <Field label="Name" name="name" autoComplete="name" required />
       <Field label="Email" name="email" type="email" autoComplete="email" required />
-      <Field label="Password (10+ characters)" name="password" type="password" autoComplete="new-password" minLength={10} required />
+      <PasswordField label="Password (10+ characters)" name="password" autoComplete="new-password" minLength={10} required />
       <button className="btn w-full">Create account</button>
       <p className="muted">Already registered? <Link href="/login" className="underline">Sign in</Link></p>
     </form>

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
+import { matchesSignature } from "./files";
 
 /** Pure event rules: no database, so they are easy to test. */
 
@@ -68,4 +69,17 @@ export function parsePass(input: string): { token: string } | { code: string } |
   if (/^[A-Za-z0-9_-]{32}$/.test(value)) return { token: value };
   const code = value.replace(/[\s-]/g, "").toUpperCase();
   return /^[A-HJ-NP-Z2-9]{8}$/.test(code) ? { code } : null;
+}
+
+export const MAX_PHOTO_BYTES = 1_500_000;
+const PHOTO_TYPES = [
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+] as const;
+
+/** Decides the real type from the file's first bytes, never from what the browser claims. */
+export function detectPhoto(head: Uint8Array) {
+  const hit = PHOTO_TYPES.find(([mime]) => matchesSignature(mime, head));
+  return hit ? { mime: hit[0], ext: hit[1] } : null;
 }

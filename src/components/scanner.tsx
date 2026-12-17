@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Result = { tone: "ok" | "warn" | "bad"; text: string };
+type Result = { tone: "ok" | "warn" | "bad"; text: string; photo?: string };
 type Detector = { detect: (source: HTMLVideoElement) => Promise<{ rawValue: string }[]> };
 
 export function Scanner({ eventId }: { eventId: string }) {
@@ -21,8 +21,8 @@ export function Scanner({ eventId }: { eventId: string }) {
         const res = await fetch(`/api/events/${eventId}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ input }) });
         const data = await res.json().catch(() => null);
         if (!res.ok) setResult({ tone: "bad", text: data?.error?.message ?? "Could not check in. Try again." });
-        else if (data.status === "checked_in") setResult({ tone: "ok", text: `Welcome, ${data.name}. Checked in.` });
-        else if (data.status === "already") setResult({ tone: "warn", text: `${data.name} was already checked in at ${new Date(data.at).toLocaleTimeString()}.` });
+        else if (data.status === "checked_in") setResult({ tone: "ok", text: `Welcome, ${data.name}. Checked in.`, photo: data.hasPhoto ? `/api/events/${eventId}/photo/${data.id}` : undefined });
+        else if (data.status === "already") setResult({ tone: "warn", text: `${data.name} was already checked in at ${new Date(data.at).toLocaleTimeString()}.`, photo: data.hasPhoto ? `/api/events/${eventId}/photo/${data.id}` : undefined });
         else setResult({ tone: "bad", text: "Not a valid pass for this event." });
       } catch {
         setResult({ tone: "bad", text: "No connection. Try again." });
@@ -69,9 +69,13 @@ export function Scanner({ eventId }: { eventId: string }) {
   return (
     <div className="space-y-4">
       {result && (
-        <p role="status" aria-live="polite" className={`rounded-2xl border-2 px-5 py-4 text-lg font-semibold ${tones[result.tone]}`}>
-          {result.text}
-        </p>
+        <div role="status" aria-live="polite" className={`flex items-center gap-4 rounded-[22px] border-2 px-5 py-4 ${tones[result.tone]}`}>
+          {result.photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={result.photo} alt="Photo of this person" width={112} height={112} className="size-28 shrink-0 rounded-2xl border-4 border-white object-cover shadow-soft" />
+          )}
+          <p className="text-lg font-extrabold">{result.text}</p>
+        </div>
       )}
       <section className="card space-y-3">
         <h2 className="font-semibold">Camera</h2>

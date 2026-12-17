@@ -280,7 +280,8 @@ export async function deleteAccount(form: FormData) {
   if (!(await rateLimit(`password:${user.id}`, 10, 900))) back(path, "error", "Too many attempts. Try again later.");
   if (!(await verifyPassword(secret(form, "password"), user.passwordHash))) back(path, "error", "Password is incorrect.");
   const versions = await db.assetVersion.findMany({ where: { asset: { userId: user.id } } });
-  if (storageReady()) await Promise.all(versions.map((v) => removeObject(v.key)));
+  const photos = await db.registration.findMany({ where: { event: { userId: user.id }, photoKey: { not: "" } }, select: { photoKey: true } });
+  if (storageReady()) await Promise.all([...versions.map((v) => v.key), ...photos.map((p) => p.photoKey)].map((key) => removeObject(key)));
   await destroySession();
   await db.user.delete({ where: { id: user.id } });
   redirect("/");

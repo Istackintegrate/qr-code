@@ -1,3 +1,4 @@
+import { PasswordField } from "@/components/password-field";
 import { changePassword, deleteAccount, resendVerification, updateProfile } from "@/app/actions";
 import { Field, Notice, PageTitle } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -28,14 +29,14 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         </div>
         <form action={changePassword} className="card space-y-4">
           <h2 className="font-semibold">Password</h2>
-          <Field label="Current password" name="current" type="password" autoComplete="current-password" required />
-          <Field label="New password" name="password" type="password" autoComplete="new-password" minLength={10} required />
+          <PasswordField label="Current password" name="current" autoComplete="current-password" required />
+          <PasswordField label="New password" name="password" autoComplete="new-password" minLength={10} required />
           <button className="btn">Change password</button>
         </form>
         <form action={deleteAccount} className="card space-y-4">
           <h2 className="font-semibold">Delete account</h2>
           <p className="muted">This permanently erases your codes, files and analytics.</p>
-          <Field label="Enter your password to confirm" name="password" type="password" required />
+          <PasswordField label="Enter your password to confirm" name="password" required />
           <button className="btn-danger">Delete my account</button>
         </form>
       </div>
