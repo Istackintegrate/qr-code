@@ -43,12 +43,13 @@ export async function registerAttendee(eventId: string, input: Attendee, photoKe
 export type CheckInResult =
   | { status: "checked_in"; name: string; id: string; hasPhoto: boolean }
   | { status: "already"; name: string; at: Date; id: string; hasPhoto: boolean }
-  | { status: "not_found" };
+  | { status: "not_found" }
+  | { status: "invalid" };
 
 /** Only the event's organiser can check people in. Marking is atomic, so a pass works once. */
 export async function checkIn(eventId: string, userId: string, input: string): Promise<CheckInResult> {
   const pass = parsePass(input);
-  if (!pass) return { status: "not_found" };
+  if (!pass) return { status: "invalid" };
   const found = await db.registration.findFirst({
     where: { eventId, event: { userId }, ...("token" in pass ? { passHash: sha256(pass.token) } : { code: pass.code }) },
   });

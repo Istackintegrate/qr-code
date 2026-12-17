@@ -69,3 +69,11 @@
 ### Camera permission fix
 
 - The Permissions-Policy header said `camera=()`, which made every browser refuse the door scanner's camera ("access denied") before asking the user. It is now `camera=(self)`: only QRVault's own pages may ask for the camera; other embedded sites still cannot. Microphone and location stay off.
+
+## 2026-12-17 — The door scanner now really scans
+
+- The camera used to rely on the phone's built-in QR reader (BarcodeDetector), which many phones and browsers do not have, so it showed the camera but never read anything. Added the `jsqr` decoder as a fallback; the built-in reader is still used first when present.
+- Scanning is automatic: hold the pass inside the frame and it checks in with no tap.
+- Clear results: big green CHECKED IN with name and photo; amber ALREADY CHECKED IN; red NOT REGISTERED (valid-looking pass that is not on this event's list); red INVALID QR CODE (any other QR). Phone buzzes on each result.
+- Server now returns `invalid` (not a pass at all) separately from `not_found` (not registered).
+- Not tested on a real phone camera from here; the decoder library is installed during the Vercel build.
