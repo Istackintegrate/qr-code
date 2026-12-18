@@ -32,6 +32,21 @@ npm test && npm run typecheck
 
 Sign in, open **Events and Passes**, create an event and share its link (or print its QR code). Each person who registers gets a pass page with a QR code and a backup code. At the door open **Scan passes at the door** (camera works in browsers with BarcodeDetector, such as Chrome on Android), or type the code, or press Check in next to a name. Set `RESEND_API_KEY` and `EMAIL_FROM` to also email each pass link. Event times are shown exactly as typed.
 
+### Attendance analytics
+
+Each event page shows an **Attendance** panel: registered, checked in, not yet, the attendance rate, seats taken against capacity, first, latest and busiest arrival times, an arrivals chart (bars of 5 minutes up to a day, whichever keeps it to 24 bars) and registrations per day. Arrival times show in the viewer's own time zone; sign-up days are counted in UTC. The numbers are also available to the signed-in organiser as JSON:
+
+`GET /api/events/{id}/analytics`, session cookie, 60 requests a minute per person.
+
+| Status | Body | When |
+| --- | --- | --- |
+| 200 | `{ title, registered, checkedIn, notYet, attendanceRate, capacity, capacityUsed, firstCheckInAt, lastCheckInAt, arrivals: { bucketMinutes, buckets: [{ start, n }] }, busiest, signups: [{ day, n }] }` | the event is yours |
+| 401 | `{"error":{"code":"unauthorized","message":"..."}}` | not signed in |
+| 404 | `{"error":{"code":"not_found","message":"..."}}` | unknown event, or someone else's |
+| 429 | `{"error":{"code":"rate_limited","message":"..."}}` | too many requests |
+
+The maths lives in `src/lib/event-stats.ts` (no database) and is covered by `tests/event-stats.test.ts`.
+
 ## Layout
 
 | Path | Purpose |

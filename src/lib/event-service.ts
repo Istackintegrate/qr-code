@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { randomToken, sha256 } from "./crypto";
 import { db } from "./db";
 import { newPassCode, normalizeEmail, parsePass, registrationState } from "./events";
+import { computeEventStats, type EventStats } from "./event-stats";
 
 type Attendee = { name: string; email: string; phone: string };
 export type RegisterResult =
@@ -58,4 +59,16 @@ export async function checkIn(eventId: string, userId: string, input: string): P
   if (marked.count === 1) return { status: "checked_in", name: found.name, id: found.id, hasPhoto: Boolean(found.photoKey) };
   const again = await db.registration.findUnique({ where: { id: found.id } });
   return { status: "already", name: found.name, at: again?.checkedInAt ?? new Date(), id: found.id, hasPhoto: Boolean(found.photoKey) };
+}
+
+const STATS_ROW_LIMIT = 100_000;
+
+/** Attendance numbers for the organiser's own event. Null when the event does not exist or belongs to someone else. */
+export async function getEventStats(eventId: string, userId: string): Promise<(EventStats & { title: string }) | null> {
+  const event = await db.event.findFirst({
+    where: { id: eventId, userId },
+    select: { title: true, capacity: true, registrations: { select: { createdAt: true, checkedInAt: true }, take: STATS_ROW_LIMIT } },
+  });
+  if (!event) return null;
+  return { title: event.title, ...computeEventStats(event.registrations, event.capacity) };
 }

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { deleteEvent, removeRegistration, setEventClosed, toggleCheckIn } from "@/app/event-actions";
+import { AttendanceSection } from "@/components/event-attendance";
 import { Notice, PageTitle, Stat } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getEventStats } from "@/lib/event-service";
 import { formatEventTime, registrationState } from "@/lib/events";
 import { qrSvg } from "@/lib/qr";
 import { DEFAULT_STYLE } from "@/lib/qr-svg";
@@ -20,8 +22,9 @@ export default async function EventPage({ params, searchParams }: { params: Prom
     include: { registrations: { orderBy: { createdAt: "desc" }, take: LIST_LIMIT } },
   });
   if (!event) notFound();
-  const total = await db.registration.count({ where: { eventId: event.id } });
-  const checkedIn = await db.registration.count({ where: { eventId: event.id, checkedInAt: { not: null } } });
+  const stats = await getEventStats(event.id, user.id);
+  if (!stats) notFound();
+  const { registered: total, checkedIn } = stats;
   const state = registrationState(event, total);
   const link = `${await appUrl()}/e/${event.slug}`;
   const svg = qrSvg(link, { ...DEFAULT_STYLE, ecc: "Q" });
@@ -31,11 +34,13 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         <Link href="/dashboard/events" className="btn-ghost">All events</Link>
       </PageTitle>
       <Notice {...await searchParams} />
-      <div className="mb-4 grid grid-cols-3 gap-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Registered" value={event.capacity ? `${total}/${event.capacity}` : total} />
         <Stat label="Checked in" value={checkedIn} />
-        <Stat label="Not yet" value={total - checkedIn} />
+        <Stat label="Not yet" value={stats.notYet} />
+        <Stat label="Attendance" value={stats.attendanceRate === null ? "–" : `${stats.attendanceRate}%`} />
       </div>
+      <AttendanceSection stats={stats} />
       <section className="card mb-4 grid gap-4 sm:grid-cols-[1fr_auto]">
         <div className="space-y-3">
           <h2 className="font-semibold">Registration link</h2>
