@@ -94,3 +94,7 @@
 - Check-in times are real moments but the event start is a typed clock time, so nothing compares the two (no "late" or "early"). Arrival times show in the viewer's time zone.
 - Verified: 18 new unit tests (counts, rates, empty and large events, bucket sizes, busiest time, sign-ups per day, sign-in, ownership, rate limit and error shape of the endpoint). The page was rendered with the real components and styles in a headless browser at desktop and phone widths.
 - Not verified here: the page and endpoint against a live database (the Prisma engine could not be downloaded in this workspace), and `next build`.
+
+## 2026-12-18 — Automatic deploys
+
+- The qrvault Vercel project is now connected to the GitHub repo. Every push to `main` deploys by itself; the old custom install command was removed.
