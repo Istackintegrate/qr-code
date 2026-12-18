@@ -83,3 +83,14 @@
 - Chrome refused to install because the site had no web app manifest, no PNG icons (only an SVG) and no service worker.
 - Added `src/app/manifest.ts` (name, standalone display, start at /dashboard, theme colours, shortcuts), PNG icons in `public/icons` (192, 512, maskable 512, Apple touch 180), `public/sw.js` and `RegisterSW` in the root layout.
 - The service worker is network-only: it stores no pages or account data, and only shows an offline message when the phone has no connection.
+
+## 2026-12-18 — Attendance analytics
+
+### Attendance analytics for events for events
+
+- Suggested by a fellow builder: organisers should see how many people actually checked in and get a better picture of attendance.
+- Event pages now have an Attendance panel (rate, seats taken, first, latest and busiest arrival, arrivals chart, registrations per day) and a fourth stat for the attendance rate. Organiser only, same as the rest of the page.
+- New `GET /api/events/{id}/analytics` returns the same numbers as JSON (see the README).
+- Check-in times are real moments but the event start is a typed clock time, so nothing compares the two (no "late" or "early"). Arrival times show in the viewer's time zone.
+- Verified: 18 new unit tests (counts, rates, empty and large events, bucket sizes, busiest time, sign-ups per day, sign-in, ownership, rate limit and error shape of the endpoint). The page was rendered with the real components and styles in a headless browser at desktop and phone widths.
+- Not verified here: the page and endpoint against a live database (the Prisma engine could not be downloaded in this workspace), and `next build`.
