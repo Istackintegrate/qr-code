@@ -51,6 +51,14 @@ export const registrationInput = z.object({
   phone: text(30).regex(/^[+\d\s()-]*$/, "Phone numbers can only contain digits, spaces, + ( ) and -."),
 });
 
+/** Raising or lowering the number of people you expect. It can never go below who is already registered. */
+export function capacityChange(raw: string, registered: number): { capacity: number | null } | { error: string } {
+  const parsed = eventInput.shape.capacity.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  if (parsed.data !== null && parsed.data < registered) return { error: `${registered} people are already registered, so the limit cannot be lower than ${registered}.` };
+  return { capacity: parsed.data };
+}
+
 export type RegistrationState = "open" | "closed" | "full" | "ended";
 
 /** An event stops taking registrations once closed, full, or a day after it starts. */

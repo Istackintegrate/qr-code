@@ -41,6 +41,37 @@ export async function registerAttendee(eventId: string, input: Attendee, photoKe
   return { status: "busy" };
 }
 
+export type ReplaceResult =
+  | { status: "ok"; token: string; oldPhotoKey: string }
+  | { status: "not_found" | "locked" | "duplicate" | "busy" };
+
+/**
+ * Passes a place on to a representative. The same seat stays registered, but the details, photo, QR code
+ * and pass code are all new, so the first person's pass stops working. Only works before check-in.
+ */
+export async function replaceAttendee(registrationId: string, input: Attendee, photoKey: string): Promise<ReplaceResult> {
+  const old = await db.registration.findUnique({ where: { id: registrationId }, select: { checkedInAt: true, photoKey: true } });
+  if (!old) return { status: "not_found" };
+  if (old.checkedInAt) return { status: "locked" };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const token = randomToken(24);
+    try {
+      const swapped = await db.registration.updateMany({
+        where: { id: registrationId, checkedInAt: null },
+        data: { name: input.name, email: normalizeEmail(input.email), phone: input.phone, passHash: sha256(token), code: newPassCode(), photoKey },
+      });
+      return swapped.count === 1 ? { status: "ok", token, oldPhotoKey: old.photoKey } : { status: "locked" };
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        if (String(e.meta?.target ?? "").includes("email")) return { status: "duplicate" };
+        continue; // a pass-code clash: try again with a new one
+      }
+      throw e;
+    }
+  }
+  return { status: "busy" };
+}
+
 export type CheckInResult =
   | { status: "checked_in"; name: string; id: string; hasPhoto: boolean }
   | { status: "already"; name: string; at: Date; id: string; hasPhoto: boolean }

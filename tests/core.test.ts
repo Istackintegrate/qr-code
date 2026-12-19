@@ -101,6 +101,17 @@ test("events: floating times, capacity rules and pass parsing", () => {
   assert.match(newPassCode(), /^[A-HJ-NP-Z2-9]{8}$/);
 });
 
+test("events: capacity can be changed but never below who has registered", async () => {
+  const { capacityChange } = await import("../src/lib/events.ts");
+  assert.deepEqual(capacityChange("1000", 5), { capacity: 1000 });
+  assert.deepEqual(capacityChange("", 5), { capacity: null });
+  assert.deepEqual(capacityChange("5", 5), { capacity: 5 });
+  assert.ok("error" in capacityChange("4", 5));
+  assert.ok("error" in capacityChange("0", 0));
+  assert.ok("error" in capacityChange("abc", 0));
+  assert.ok("error" in capacityChange("10001", 0));
+});
+
 test("events: input validation", () => {
   const ok = eventInput.safeParse({ title: "Launch", description: "", location: "", startsAt: "2026-12-20T18:30", capacity: "" });
   assert.equal(ok.success && ok.data.capacity, null);

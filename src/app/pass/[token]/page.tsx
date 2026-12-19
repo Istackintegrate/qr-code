@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { checkInFromPass } from "@/app/event-actions";
+import { checkInFromPass, sendRepresentative } from "@/app/event-actions";
+import { PhotoInput } from "@/components/photo-input";
 import { currentUser } from "@/lib/auth";
-import { Logo } from "@/components/ui";
+import { Logo, Notice } from "@/components/ui";
 import { sha256 } from "@/lib/crypto";
 import { databaseReady, db } from "@/lib/db";
-import { formatEventTime } from "@/lib/events";
+import { formatEventTime, registrationState } from "@/lib/events";
 import { qrSvg } from "@/lib/qr";
 import { DEFAULT_STYLE } from "@/lib/qr-svg";
 import { appUrl } from "@/lib/url";
@@ -13,7 +14,7 @@ import { appUrl } from "@/lib/url";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your pass", robots: { index: false } };
 
-export default async function Pass({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ new?: string; done?: string }> }) {
+export default async function Pass({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ new?: string; done?: string; swapped?: string; error?: string }> }) {
   const { token } = await params;
   if (!databaseReady() || !/^[A-Za-z0-9_-]{32}$/.test(token)) notFound();
   const pass = await db.registration.findUnique({ where: { passHash: sha256(token) }, include: { event: true } });
@@ -55,10 +56,18 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
     );
   }
   const svg = qrSvg(`${await appUrl()}/pass/${token}`, { ...DEFAULT_STYLE, ecc: "Q" });
+  const { new: isNew, swapped, error } = await searchParams;
+  const canPassOn = !pass.checkedInAt && registrationState({ closed: false, capacity: null, startsAt: pass.event.startsAt }, 0) !== "ended";
   return (
     <main className="public-page mx-auto flex min-h-screen max-w-md flex-col gap-4 px-4 py-8">
       <div className="card space-y-4 text-center">
-        {(await searchParams).new && (
+        <Notice error={error} />
+        {swapped && (
+          <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            Done. This is the new pass for {pass.name}. Send this page&apos;s web address to them: they will show the QR code at the door. Your own pass no longer works.
+          </p>
+        )}
+        {isNew && (
           <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             You are registered. Save this page or take a screenshot: you will show the QR code at the door.
           </p>
@@ -80,6 +89,20 @@ export default async function Pass({ params, searchParams }: { params: Promise<{
           {pass.event.location && <p className="muted break-words">{pass.event.location}</p>}
         </div>
         {pass.checkedInAt && <p className="rounded-xl bg-slate-100 px-4 py-3 text-sm font-medium">Checked in. Welcome!</p>}
+        {canPassOn && (
+          <details className="border-t border-slate-200 pt-4 text-left">
+            <summary className="cursor-pointer font-semibold text-brand">Can&apos;t come? Send someone in your place</summary>
+            <form action={sendRepresentative} className="mt-3 space-y-3">
+              <p className="muted">Enter the details of the person coming instead. Your own pass will stop working and they get a new one. You will then see their pass: send its web address to them.</p>
+              <input type="hidden" name="token" value={token} />
+              <label className="block"><span className="label">Their full name</span><input name="name" className="input" required minLength={2} maxLength={100} /></label>
+              <label className="block"><span className="label">Their email</span><input name="email" type="email" className="input" required maxLength={200} /></label>
+              <label className="block"><span className="label">Their phone (optional)</span><input name="phone" type="tel" className="input" maxLength={30} /></label>
+              <PhotoInput required={pass.event.photoRequired} />
+              <button className="btn w-full">Pass my place on</button>
+            </form>
+          </details>
+        )}
       </div>
       <div className="mt-auto text-center"><Logo /></div>
     </main>

@@ -103,3 +103,9 @@
 
 - The Check in button next to the typed pass code did nothing when the box was empty, and the result card appeared above the form where it could be out of sight.
 - Now: an empty box shows "Type the guest's 8-character pass code first", the button shows "Checking…" while it works, and the result card scrolls into view every time.
+
+## 2026-12-19 — Editable capacity and representatives
+
+- Event page: "Number of people you expect (capacity)" can be changed any time, up or down, or emptied for no limit. It cannot go below the number already registered. Registration reopens by itself when the limit is raised above the registered count.
+- Representatives: someone who cannot come can pass their place on. The guest does it from their own pass page ("Can't come? Send someone in your place"); the organiser can do it for any not-yet-checked-in person in the people list. The seat stays; name, email, phone, photo, QR code and pass code are replaced, so the first pass stops working. Not possible after check-in or once the event has ended. Guest flow is rate limited; the representative's email must not already be registered.
+- New tests: capacity rules.

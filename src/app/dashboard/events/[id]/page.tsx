@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deleteEvent, removeRegistration, setEventClosed, toggleCheckIn } from "@/app/event-actions";
+import { deleteEvent, removeRegistration, setEventClosed, swapRegistration, toggleCheckIn, updateCapacity } from "@/app/event-actions";
+import { PhotoInput } from "@/components/photo-input";
 import { AttendanceSection } from "@/components/event-attendance";
 import { Notice, PageTitle, Stat } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getEventStats } from "@/lib/event-service";
-import { formatEventTime, registrationState } from "@/lib/events";
+import { MAX_CAPACITY, formatEventTime, registrationState } from "@/lib/events";
 import { qrSvg } from "@/lib/qr";
 import { DEFAULT_STYLE } from "@/lib/qr-svg";
 import { appUrl } from "@/lib/url";
@@ -41,6 +42,15 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         <Stat label="Attendance" value={stats.attendanceRate === null ? "–" : `${stats.attendanceRate}%`} />
       </div>
       <AttendanceSection stats={stats} />
+      <form action={updateCapacity} className="card mb-4 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="id" value={event.id} />
+        <label className="min-w-48 flex-1">
+          <span className="label">Number of people you expect (capacity)</span>
+          <input key={event.capacity ?? "none"} name="capacity" type="number" inputMode="numeric" min={Math.max(total, 1)} max={MAX_CAPACITY} defaultValue={event.capacity ?? ""} placeholder="No limit" className="input" />
+        </label>
+        <button className="btn">Save capacity</button>
+        <p className="muted w-full">{total} registered so far. Change this any time, up or down, but not below who has already registered. Leave it empty for no limit.</p>
+      </form>
       <section className="card mb-4 grid gap-4 sm:grid-cols-[1fr_auto]">
         <div className="space-y-3">
           <h2 className="font-semibold">Registration link</h2>
@@ -91,6 +101,20 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                     <button className="btn-danger" aria-label={`Remove ${r.name}`}>Remove</button>
                   </form>
                 </div>
+                {!r.checkedInAt && (
+                  <details className="w-full rounded-xl bg-mist px-3 py-2">
+                    <summary className="cursor-pointer text-sm font-semibold text-brand">Not coming? Send a representative instead</summary>
+                    <form action={swapRegistration} className="mt-3 grid gap-3 sm:grid-cols-3">
+                      <input type="hidden" name="eventId" value={event.id} /><input type="hidden" name="id" value={r.id} />
+                      <label><span className="label">Representative&apos;s name</span><input name="name" className="input" required minLength={2} maxLength={100} /></label>
+                      <label><span className="label">Email</span><input name="email" type="email" className="input" required maxLength={200} /></label>
+                      <label><span className="label">Phone (optional)</span><input name="phone" type="tel" className="input" maxLength={30} /></label>
+                      <div className="sm:col-span-3"><PhotoInput required={false} /></div>
+                      <p className="muted sm:col-span-3">{r.name}&apos;s pass stops working and the new person gets a fresh pass. You will see the new pass link here.</p>
+                      <button className="btn sm:col-span-3">Replace {r.name.split(" ")[0]}</button>
+                    </form>
+                  </details>
+                )}
               </li>
             ))}
           </ul>
