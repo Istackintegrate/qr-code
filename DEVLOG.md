@@ -98,3 +98,8 @@
 ## 2026-12-18 — Automatic deploys
 
 - The qrvault Vercel project is now connected to the GitHub repo. Every push to `main` deploys by itself; the old custom install command was removed.
+
+## 2026-12-19 — Typed pass code "Check in" gives feedback
+
+- The Check in button next to the typed pass code did nothing when the box was empty, and the result card appeared above the form where it could be out of sight.
+- Now: an empty box shows "Type the guest's 8-character pass code first", the button shows "Checking…" while it works, and the result card scrolls into view every time.

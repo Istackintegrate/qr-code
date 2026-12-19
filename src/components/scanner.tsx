@@ -18,6 +18,9 @@ export function Scanner({ eventId }: { eventId: string }) {
   const last = useRef({ value: "", at: 0 });
   const busy = useRef(false);
   const count = useRef(0);
+  const resultBox = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState(false);
+  const [hint, setHint] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [camera, setCamera] = useState<"idle" | "on" | "unsupported" | "denied">("idle");
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -26,6 +29,7 @@ export function Scanner({ eventId }: { eventId: string }) {
     async (input: string) => {
       if (busy.current) return;
       busy.current = true;
+      setPending(true);
       const show = (r: Omit<Result, "n">, buzz: number | number[]) => {
         setResult({ ...r, n: ++count.current });
         try {
@@ -45,6 +49,7 @@ export function Scanner({ eventId }: { eventId: string }) {
         show({ tone: "bad", title: "No connection", text: "Try again." }, [200, 80, 200]);
       } finally {
         busy.current = false;
+        setPending(false);
       }
     },
     [eventId],
@@ -113,6 +118,10 @@ export function Scanner({ eventId }: { eventId: string }) {
     };
   }, [stream, submit]);
 
+  useEffect(() => {
+    if (result) resultBox.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [result]);
+
   const tone = result ? tones[result.tone] : null;
   return (
     <div className="space-y-4">
@@ -134,7 +143,7 @@ export function Scanner({ eventId }: { eventId: string }) {
       </section>
 
       {result && tone && (
-        <div key={result.n} role="status" aria-live="assertive" className={`anim-pop flex flex-col items-center gap-4 rounded-[22px] border-4 px-5 py-6 text-center ${tone.box}`}>
+        <div ref={resultBox} key={result.n} role="status" aria-live="assertive" className={`anim-pop flex flex-col items-center gap-4 rounded-[22px] border-4 px-5 py-6 text-center ${tone.box}`}>
           {result.photo && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={result.photo} alt="Photo of this person" width={192} height={192} className="size-48 shrink-0 rounded-2xl border-4 border-white object-cover shadow-soft" />
@@ -147,19 +156,25 @@ export function Scanner({ eventId }: { eventId: string }) {
       )}
 
       <form
-        className="card flex flex-wrap gap-2"
+        className="card space-y-2"
         onSubmit={(e) => {
           e.preventDefault();
-          const input = new FormData(e.currentTarget).get("input");
-          if (typeof input === "string" && input.trim()) void submit(input);
-          e.currentTarget.reset();
+          const form = e.currentTarget;
+          const input = new FormData(form).get("input");
+          if (typeof input !== "string" || !input.trim()) return setHint("Type the guest's 8-character pass code first, then tap Check in.");
+          setHint("");
+          form.reset();
+          void submit(input);
         }}
       >
-        <label className="min-w-0 flex-1">
-          <span className="label">Or type the pass code</span>
-          <input name="input" className="input font-mono uppercase" placeholder="ABCD2345" autoComplete="off" autoCapitalize="characters" maxLength={300} />
-        </label>
-        <button className="btn self-end">Check in</button>
+        <div className="flex flex-wrap gap-2">
+          <label className="min-w-0 flex-1">
+            <span className="label">Or type the pass code</span>
+            <input name="input" className="input font-mono uppercase" placeholder="ABCD2345" autoComplete="off" autoCapitalize="characters" maxLength={300} onChange={() => hint && setHint("")} />
+          </label>
+          <button className="btn self-end" disabled={pending}>{pending ? "Checking…" : "Check in"}</button>
+        </div>
+        {hint && <p role="alert" className="text-sm font-semibold text-red-700">{hint}</p>}
       </form>
     </div>
   );
